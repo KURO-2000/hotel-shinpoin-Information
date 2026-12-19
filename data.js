@@ -1115,19 +1115,22 @@ const SITE_DATA = {
           "title": "ご自宅へ配送",
           "note": "期日：発送希望日の前日まで",
           "linkKey": "baggageHomeForm",
-          "button": "専用フォームを開く"
+          "button": "専用フォームを開く",
+          "enabled": false
         },
         {
           "title": "別ホテル様へ配送",
           "note": "期日：発送希望日の前日まで",
           "linkKey": "baggageHotelForm",
-          "button": "専用フォームを開く"
+          "button": "専用フォームを開く",
+          "enabled": false
         },
         {
           "title": "空港へ配送",
           "note": "期日：発送希望日の3日前まで",
           "linkKey": "baggageAirportForm",
-          "button": "専用フォームを開く"
+          "button": "専用フォームを開く",
+          "enabled": false
         }
       ]
     },
@@ -1263,5 +1266,9 @@ const SITE_DATA = {
   },
   "menuVisibility": {
     "baggage": true
+  },
+  "deliveryCopy": {
+    "ja": {},
+    "en": {}
   }
 };
