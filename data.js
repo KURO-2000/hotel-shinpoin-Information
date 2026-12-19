@@ -1265,7 +1265,7 @@ const SITE_DATA = {
     }
   },
   "menuVisibility": {
-    "baggage": true
+    "baggage": false
   },
   "deliveryCopy": {
     "ja": {},
