@@ -379,7 +379,7 @@ function parking(){
 // Separate guest delivery workflow. The public site never stores names/addresses in GitHub.
 const DELIVERY_API_URL = 'https://hotel-shinpoin-delivery.hotelshinpoin0701.workers.dev';
 // Optional: register a Cloudflare Turnstile widget for your GitHub Pages host and place the PUBLIC sitekey here.
-const DELIVERY_TURNSTILE_SITEKEY = '0x4AAAAAAFwUBMgZJgCVG1n2';
+const DELIVERY_TURNSTILE_SITEKEY = '';
 const deliveryState = {kind:null,step:'select',basic:{},details:{},error:'',requestId:null,editToken:null,isEditing:false,busy:false};
 const DELIVERY_COPY={
   ja:{
@@ -469,6 +469,100 @@ function deliveryDateTyping(input,key,part){
     if(next)next.focus();
   }
 }
+// Field schema shared with the administrator editor. Fixed IDs are the Worker API contract.
+const DLV_FIELD_META={
+  room:{label:'room',type:'text',required:true,max:20},
+  name:{label:'name',basicLabel:'bookingName',type:'text',required:true,max:100},
+  checkoutDate:{label:'checkout',type:'date',required:true},
+  boardingDate:{label:'boarding',type:'date',required:true},
+  phone:{label:'phone',type:'tel',required:true,max:50},
+  postalCode:{label:'postal',type:'text',required:true,max:24},
+  address:{label:'address',type:'text',required:true,max:500},
+  destinationHotel:{label:'destinationHotel',type:'text',required:true,max:150},
+  destinationHotelPhone:{label:'hotelPhone',hint:'hotelPhoneHelp',type:'tel',required:false,max:50},
+  destinationReservationName:{label:'reservation',type:'text',required:true,max:100},
+  destinationCheckin:{label:'checkin',type:'date',required:true},
+  destinationCheckout:{label:'out',type:'date',required:true},
+  airportName:{label:'airport',type:'text',required:true,max:100},
+  airportTerminal:{label:'terminal',type:'text',required:true,max:100},
+  flightNumber:{label:'flight',type:'text',required:true,max:30},
+  departureTime:{label:'departure',type:'time',required:true},
+  quantity:{label:'quantity',type:'number',required:true,min:1,max:30},
+  payment:{label:'payment',type:'payment',required:true},
+  frontDeskTime:{label:'deskTime',hint:'deskHelp',type:'time',required:false}
+};
+const DLV_FIELD_ORDER={
+  home:{basic:['room','name','checkoutDate'],details:['room','name','phone','quantity','frontDeskTime','payment','postalCode','address']},
+  hotel:{basic:['room','name','checkoutDate'],details:['room','name','phone','destinationHotel','destinationHotelPhone','destinationReservationName','destinationCheckin','destinationCheckout','quantity','frontDeskTime','payment']},
+  airport:{basic:['room','name','checkoutDate','boardingDate'],details:['room','name','phone','airportName','airportTerminal','flightNumber','boardingDate','departureTime','quantity','frontDeskTime','payment']}
+};
+const DLV_CUSTOM_TYPES=['text','tel','email','number','date','time','textarea','select','checkbox'];
+function dlvFieldLabel(field,stage,C){
+  const m=DLV_FIELD_META[field.id];
+  return String(field.label||(m?(C[stage==='basic'&&m.basicLabel?m.basicLabel:m.label]||field.id):field.id));
+}
+function dlvConfiguredFields(kind,step){
+  const ids=DLV_FIELD_ORDER[kind]?.[step]||[];
+  const input=SITE_DATA.deliveryForms?.[state.lang]?.[kind]?.[step];
+  const list=Array.isArray(input)?input:ids.map(id=>({id}));
+  const used=new Set(), out=[];
+  for(const raw of list){
+    if(!raw||typeof raw!=='object'||typeof raw.id!=='string')continue;
+    const id=raw.id;
+    if(used.has(id))continue;
+    const built=ids.includes(id)&&DLV_FIELD_META[id];
+    const custom=/^extra_[a-z0-9]{5,24}$/.test(id);
+    if(!built&&!custom)continue;
+    if(!built&&out.filter(f=>f.id.startsWith('extra_')).length>=20)continue;
+    used.add(id);
+    const meta=built?DLV_FIELD_META[id]:{};
+    out.push({id,label:String(raw.label||'').slice(0,120),help:String(raw.help||'').slice(0,300),
+      placeholder:String(raw.placeholder||'').slice(0,160),options:String(raw.options||'').slice(0,1000),
+      type:built?meta.type:(DLV_CUSTOM_TYPES.includes(raw.type)?raw.type:'text'),
+      required:built?!!meta.required:raw.required===true,
+      enabled:built&&meta.required?true:raw.enabled!==false,
+      builtin:!!built});
+  }
+  // Older configurations or manually edited data.js must never omit Worker-required fields.
+  ids.forEach(id=>{if(!used.has(id)&&DLV_FIELD_META[id].required)out.push({id,type:DLV_FIELD_META[id].type,required:true,enabled:true,builtin:true});});
+  return out.filter(f=>f.enabled);
+}
+function dlvDrawField(field,step,model){
+  const C=dlvText(),m=DLV_FIELD_META[field.id]||{},id=field.id;
+  const label=dlvFieldLabel(field,step,C),value=String(model[id]??'');
+  const required=field.required===true;
+  const help=field.help||(m.hint?C[m.hint]:'');
+  if(field.type==='payment')return dlvPayment(deliveryState.kind,C,label);
+  if(field.builtin&&field.type==='date'){
+    const date=dlvDateField(id,label,value,required);
+    return help?date+`<small class="dlv-custom-date-help">${esc(help)}</small>`:date;
+  }
+  const htmlRequired=required?'required':'';
+  if(field.builtin){
+    const attrs=[m.max?'maxlength="'+m.max+'"':'',m.min?'min="'+m.min+'"':'',
+      m.max&&field.type==='number'?'max="'+m.max+'"':'',field.type==='number'?'step="1"':'',
+      field.type==='time'?'step="60"':'',field.placeholder?'placeholder="'+esc(field.placeholder)+'"':''].filter(Boolean).join(' ');
+    return dlvField(id,label,value,field.type,required,help,attrs);
+  }
+  if(field.type==='checkbox')return `<div class="dlv-field dlv-check-field"><label><input type="checkbox" name="${esc(id)}" value="yes" ${value==='yes'?'checked':''} ${htmlRequired}> ${esc(label)}${required?' <span class="dlv-star">*</span>':''}</label>${help?`<small>${esc(help)}</small>`:''}</div>`;
+  const head=`<label for="dlv-${esc(id)}">${esc(label)}${required?' <span class="dlv-star">*</span>':''}</label>`;
+  const attrs=`id="dlv-${esc(id)}" name="${esc(id)}" ${htmlRequired}`;
+  let input='';
+  if(field.type==='textarea')input=`<textarea ${attrs} maxlength="500" placeholder="${esc(field.placeholder)}">${esc(value)}</textarea>`;
+  else if(field.type==='select'){
+    const choices=field.options.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,30);
+    input=`<select ${attrs}><option value="">${esc(field.placeholder||(state.lang==='ja'?'選択してください':'Please select'))}</option>`+
+      choices.map(s=>`<option value="${esc(s)}" ${value===s?'selected':''}>${esc(s)}</option>`).join('')+'</select>';
+  }else{
+    const type=field.type==='number'||field.type==='tel'||field.type==='email'||field.type==='date'||field.type==='time'?field.type:'text';
+    input=`<input ${attrs} type="${type}" value="${esc(value)}" ${type==='number'?'step="1"':''} maxlength="500" placeholder="${esc(field.placeholder)}">`;
+  }
+  return `<div class="dlv-field">${head}${input}${help?`<small>${esc(help)}</small>`:''}</div>`;
+}
+function dlvFieldsHtml(step,model){
+  return dlvConfiguredFields(deliveryState.kind,step).map(f=>dlvDrawField(f,step,model)).join('');
+}
+
 function dlvDateField(key,label,value='',required=true){
   const C=dlvText(),digits=dlvDateDigits(value),iso=dlvDate(value);
   const yy=digits.slice(0,4),mm=digits.slice(4,6),dd=digits.slice(6,8);
@@ -519,9 +613,8 @@ function deliveryDateCalendar(input,key){
 function deliverySelect(kind){deliveryState.kind=kind;deliveryState.step='basic';deliveryState.error='';deliveryState.basic={};deliveryState.details={};deliveryState.requestId=null;deliveryState.editToken=null;deliveryState.isEditing=false;render();window.scrollTo(0,0);}
 function deliverySaveBasicDraft(){
   const form=document.getElementById('delivery-basic');if(!form)return;
-  const fd=new FormData(form);
-  deliveryState.basic={...deliveryState.basic,room:String(fd.get('room')||''),name:String(fd.get('name')||''),
-    checkoutDate:fd.get('checkoutDate')||'',...(deliveryState.kind==='airport'?{boardingDate:fd.get('boardingDate')||''}:{})};
+  const fd=new FormData(form),values=Object.fromEntries(fd.entries());
+  deliveryState.basic={...deliveryState.basic,...values};
 }
 function deliveryBack(){
   if(deliveryState.step==='details')return deliveryDetailsBack();
@@ -537,7 +630,7 @@ function deliveryTopBack(){
 function deliveryBasicContinue(event){
   event.preventDefault();
   const C=dlvText(),form=event.currentTarget,fd=new FormData(form);
-  const basic={room:String(fd.get('room')||'').trim(),name:String(fd.get('name')||'').trim(),checkoutDate:dlvDate(fd.get('checkoutDate'))};
+  const basic={...Object.fromEntries(fd.entries()),room:String(fd.get('room')||'').trim(),name:String(fd.get('name')||'').trim(),checkoutDate:dlvDate(fd.get('checkoutDate'))};
   if(!basic.checkoutDate){dlvShowError(C.incorrectDate);return false;}
   if(deliveryState.kind==='airport'){
     basic.boardingDate=dlvDate(fd.get('boardingDate'));
@@ -565,43 +658,23 @@ function deliveryBasicView(){
   return `<div class="info-card dlv-panel"><button type="button" class="dlv-back" onclick="deliveryBack()">← ${esc(C.back)}</button><h3>${esc(C.form)}</h3>
     <p>${esc(deliveryState.kind==='airport'?C.deadlineAirport:C.deadlineHome)}</p>
     <form id="delivery-basic" onsubmit="return deliveryBasicContinue(event)">
-      <div class="dlv-grid">${dlvField('room',C.room,x.room||'','text',true,'','maxlength="20"')}${dlvField('name',C.bookingName,x.name||'','text',true,'','maxlength="100"')}</div>
-      ${dlvDateField('checkoutDate',C.checkout,x.checkoutDate||'')}${deliveryState.kind==='airport'?dlvDateField('boardingDate',C.boarding,x.boardingDate||deliveryState.details.boardingDate||''):''}${dlvError()}
+      ${dlvFieldsHtml('basic',x)}${dlvError()}
       <button type="submit" class="primary dlv-action">${esc(C.next)}</button>
     </form></div>`;
 }
-function dlvPayment(kind,C){
-  if(kind==='home')return `<fieldset class="dlv-payment"><legend>${esc(C.payment)} <span class="dlv-star">*</span></legend>
+function dlvPayment(kind,C,label=C.payment){
+  if(kind==='home')return `<fieldset class="dlv-payment"><legend>${esc(label)} <span class="dlv-star">*</span></legend>
     <label><input type="radio" name="payment" value="prepaid" ${deliveryState.details.payment==='prepaid'?'checked':''} required> ${esc(C.pre)}</label>
     <label><input type="radio" name="payment" value="cod" ${deliveryState.details.payment==='cod'?'checked':''} required> ${esc(C.cod)}</label></fieldset>`;
-  return `<fieldset class="dlv-payment"><legend>${esc(C.payment)} <span class="dlv-star">*</span></legend>
+  return `<fieldset class="dlv-payment"><legend>${esc(label)} <span class="dlv-star">*</span></legend>
   <label><input type="radio" name="payment" value="prepaid" checked required> ${esc(C.pre)}</label></fieldset>`;
 }
 function deliveryDetailsView(){
-  const C=dlvText(),x=deliveryState.details,kind=deliveryState.kind;
-  const basic=`<div class="dlv-grid">${dlvField('room',C.room,x.room||'','text',true,'','maxlength="20"')}${dlvField('name',C.name,x.name||'','text',true,'','maxlength="100"')}</div>
-    ${dlvField('phone',C.phone,x.phone||'','tel',true,'','maxlength="50" autocomplete="tel"')}`;
-  let additional='',homeAddress='';
-  if(kind==='home'){
-    homeAddress=`${dlvField('postalCode',C.postal,x.postalCode||'','text',true,'','maxlength="24" autocomplete="postal-code"')}
-      ${dlvField('address',C.address,x.address||'','text',true,'','maxlength="500" autocomplete="street-address"')}`;
-  }else if(kind==='hotel'){
-    additional=`${dlvField('destinationHotel',C.destinationHotel,x.destinationHotel||'','text',true,'','maxlength="150"')}
-      ${dlvField('destinationHotelPhone',C.hotelPhone,x.destinationHotelPhone||'','tel',false,C.hotelPhoneHelp,'maxlength="50"')}
-      ${dlvField('destinationReservationName',C.reservation,x.destinationReservationName||'','text',true,'','maxlength="100"')}
-      <div class="dlv-grid">${dlvDateField('destinationCheckin',C.checkin,x.destinationCheckin||'')}${dlvDateField('destinationCheckout',C.out,x.destinationCheckout||'')}</div>`;
-  }else{
-    additional=`${dlvField('airportName',C.airport,x.airportName||'','text',true,'','maxlength="100"')}
-      ${dlvField('airportTerminal',C.terminal,x.airportTerminal||'','text',true,'','maxlength="100"')}
-      ${dlvField('flightNumber',C.flight,x.flightNumber||'','text',true,'','maxlength="30"')}
-      <div class="dlv-grid">${dlvDateField('boardingDate',C.boarding,x.boardingDate||'')}${dlvField('departureTime',C.departure,x.departureTime||'','time',true,'','step="60"')}</div>`;
-  }
-  const quantity=dlvField('quantity',C.quantity,x.quantity||'','number',true,'','min="1" max="30" step="1"');
-  const deskTime=dlvField('frontDeskTime',C.deskTime,x.frontDeskTime||'','time',false,C.deskHelp,'step="60"');
+  const C=dlvText(),kind=deliveryState.kind;
   return `<div class="info-card dlv-panel"><button type="button" class="dlv-back" onclick="deliveryDetailsBack()">← ${esc(C.back)}</button>
     <h3>${esc(C.form)} — ${esc(kind==='home'?C.home:kind==='hotel'?C.hotel:C.airportName)}</h3>
     <form id="delivery-details" onsubmit="return deliverySubmit(event)">
-      ${basic}${additional}${quantity}${deskTime}${dlvPayment(kind,C)}${homeAddress}
+      ${dlvFieldsHtml('details',deliveryState.details)}
       <div class="dlv-honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       ${dlvError()}<p class="dlv-muted">${esc(C.custom)}</p>
       <button type="submit" class="primary dlv-action" id="delivery-submit" ${deliveryState.busy?'disabled':''}>${esc(deliveryState.busy?C.sending:deliveryState.isEditing?C.saveEdit:C.send)}</button>
@@ -614,6 +687,31 @@ function deliveryDetailsBack(){
   deliveryState.step='basic';deliveryState.error='';render();window.scrollTo(0,0);
 }
 function dlvTime(s){return /^\d{2}:\d{2}$/.test(String(s||''))?s:'';}
+function dlvCollectDisplayLabels(){
+  const labels={};
+  const C=dlvText();
+  for(const step of ['basic','details']){
+    for(const f of dlvConfiguredFields(deliveryState.kind,step)){
+      if(!f.builtin)continue;
+      const key=(step==='basic'&&f.id==='name')?'bookingName':f.id;
+      labels[key]=dlvFieldLabel(f,step,C).slice(0,120);
+    }
+  }
+  return labels;
+}
+function dlvCollectCustomFields(details){
+  const ret=[];
+  for(const [step,values] of [['basic',deliveryState.basic],['details',details]]){
+    for(const f of dlvConfiguredFields(deliveryState.kind,step)){
+      if(f.builtin)continue;
+      let value=String(values?.[f.id]??'').trim().slice(0,500);
+      if(!value)continue;
+      ret.push({id:f.id,label:dlvFieldLabel(f,step,dlvText()).slice(0,120),value});
+    }
+  }
+  return ret.slice(0,30);
+}
+
 async function deliverySubmit(event){
   event.preventDefault();if(deliveryState.busy)return false;
   const C=dlvText(),form=event.currentTarget,fd=new FormData(form),o=Object.fromEntries(fd.entries());
@@ -623,8 +721,10 @@ async function deliverySubmit(event){
   if(deliveryState.kind==='airport'&&dlvDays(o.boardingDate,dlvToday())<3){dlvShowError(C.airportDeadline);return false;}
   if(deliveryState.kind!=='airport'&&dlvDays(deliveryState.basic.checkoutDate,dlvToday())<1){dlvShowError(C.deadline);return false;}
   const p={...o,kind:deliveryState.kind,checkoutDate:deliveryState.basic.checkoutDate,bookingName:deliveryState.basic.name,
+    customFields:dlvCollectCustomFields(o),fieldLabels:dlvCollectDisplayLabels(),
     quantity:Number(o.quantity),privacyConsent:fd.has('privacyConsent'),frontDeskTime:dlvTime(o.frontDeskTime)};
   delete p.website;
+  Object.keys(p).forEach(k=>{if(k.startsWith("extra_"))delete p[k];});
   if(deliveryState.kind!=='home')p.payment='prepaid';
   deliveryState.details={...o,privacyConsent:p.privacyConsent};deliveryState.error='';deliveryState.busy=true;
   if(!deliveryState.requestId)deliveryState.requestId=crypto.randomUUID();
@@ -657,8 +757,8 @@ function dlvInstallStyle(){
   const css=`
     .dlv-panel{margin-top:14px}.dlv-panel h3{margin:8px 0 18px}.dlv-panel form{max-width:940px}
     .dlv-field{display:flex;flex-direction:column;gap:7px;margin:14px 0}.dlv-field label,.dlv-payment legend{font-weight:700;color:#202734}
-    .dlv-star{color:#c32929}.dlv-field input{min-width:0;width:100%;box-sizing:border-box;padding:13px 12px;border:1px solid #ccd0d8;border-radius:9px;background:#fff;font:inherit;font-size:16px;color:#152033}
-    .dlv-field small,.dlv-muted{color:#626c7e;font-size:13px}.dlv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .dlv-star{color:#c32929}.dlv-field input,.dlv-field textarea,.dlv-field select{min-width:0;width:100%;box-sizing:border-box;padding:13px 12px;border:1px solid #ccd0d8;border-radius:9px;background:#fff;font:inherit;font-size:16px;color:#152033}
+    .dlv-field textarea,.dlv-field select{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ccd0d8;border-radius:9px;font:inherit;font-size:16px;background:#fff;color:#152033}.dlv-check-field input[type=checkbox]{width:auto;min-width:20px;height:20px}.dlv-check-field label{display:flex;align-items:center;gap:10px}.dlv-field small,.dlv-muted{color:#626c7e;font-size:13px}.dlv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .dlv-date-heading{font-weight:700;color:#202734}
     .dlv-date-row{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
     .dlv-date-entry{display:flex;align-items:center;gap:7px;flex:1 1 280px;min-width:0;border:1px solid #ccd0d8;border-radius:9px;background:white;padding:4px 8px;box-sizing:border-box;min-height:49px}
