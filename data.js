@@ -1280,10 +1280,852 @@ const SITE_DATA = {
     }
   },
   "menuVisibility": {
-    "baggage": true
+    "baggage": false
   },
   "deliveryCopy": {
     "ja": {},
     "en": {}
+  },
+  "deliveryForms": {
+    "ja": {
+      "home": {
+        "basic": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "checkoutDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ],
+        "details": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "phone",
+            "type": "tel",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "quantity",
+            "type": "number",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "frontDeskTime",
+            "type": "time",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "payment",
+            "type": "payment",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "postalCode",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "address",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ]
+      },
+      "hotel": {
+        "basic": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "checkoutDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ],
+        "details": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "phone",
+            "type": "tel",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationHotel",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationHotelPhone",
+            "type": "tel",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationReservationName",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationCheckin",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationCheckout",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "quantity",
+            "type": "number",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "frontDeskTime",
+            "type": "time",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "payment",
+            "type": "payment",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ]
+      },
+      "airport": {
+        "basic": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "checkoutDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "boardingDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ],
+        "details": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "phone",
+            "type": "tel",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "airportName",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "airportTerminal",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "flightNumber",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "boardingDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "departureTime",
+            "type": "time",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "quantity",
+            "type": "number",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "frontDeskTime",
+            "type": "time",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "payment",
+            "type": "payment",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ]
+      }
+    },
+    "en": {
+      "home": {
+        "basic": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "checkoutDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ],
+        "details": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "phone",
+            "type": "tel",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "quantity",
+            "type": "number",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "frontDeskTime",
+            "type": "time",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "payment",
+            "type": "payment",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "postalCode",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "address",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ]
+      },
+      "hotel": {
+        "basic": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "checkoutDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ],
+        "details": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "phone",
+            "type": "tel",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationHotel",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationHotelPhone",
+            "type": "tel",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationReservationName",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationCheckin",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "destinationCheckout",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "quantity",
+            "type": "number",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "frontDeskTime",
+            "type": "time",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "payment",
+            "type": "payment",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ]
+      },
+      "airport": {
+        "basic": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "checkoutDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "boardingDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ],
+        "details": [
+          {
+            "id": "room",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "name",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "phone",
+            "type": "tel",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "airportName",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "airportTerminal",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "flightNumber",
+            "type": "text",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "boardingDate",
+            "type": "date",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "departureTime",
+            "type": "time",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "quantity",
+            "type": "number",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "frontDeskTime",
+            "type": "time",
+            "enabled": true,
+            "required": false,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          },
+          {
+            "id": "payment",
+            "type": "payment",
+            "enabled": true,
+            "required": true,
+            "label": "",
+            "help": "",
+            "placeholder": "",
+            "options": ""
+          }
+        ]
+      }
+    }
   }
 };
